@@ -1,0 +1,73 @@
+
+name: Pharmacy ERP CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: pharmacy-production-deployment
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify server configuration
+        run: |
+          test -r /home/rezwan/pharmacy/backend/.env
+          docker network inspect pharmacy-network >/dev/null
+
+      - name: Build Backend Image
+        run: |
+          docker build -t pharmacy-backend:latest ./pharmacy-manager/backend
+
+      - name: Build Frontend Image
+        run: |
+          docker build -t pharmacy-frontend:latest ./pharmacy-manager/frontend
+
+      - name: Deploy Backend
+        run: |
+          docker rm -f pharmacy-backend || true
+
+          docker run -d \
+            --name pharmacy-backend \
+            --restart unless-stopped \
+            --network pharmacy-network \
+            --env-file /home/rezwan/pharmacy/backend/.env \
+            -p 127.0.0.1:5057:5057 \
+            pharmacy-backend:latest
+
+      - name: Deploy Frontend
+        run: |
+          docker rm -f pharmacy-frontend || true
+
+          docker run -d \
+            --name pharmacy-frontend \
+            --restart unless-stopped \
+            --network pharmacy-network \
+            -p 8080:80 \
+            pharmacy-frontend:latest
+
+      - name: Verify Deployment
+        run: |
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:5057/api/health; then
+              break
+            fi
+            sleep 3
+          done
+
+          curl -fsS http://127.0.0.1:5057/api/health
+          curl -fsS http://127.0.0.1:8080/api/health
+
+          echo "Deployment successful!"
