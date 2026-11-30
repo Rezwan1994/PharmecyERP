@@ -223,14 +223,14 @@ export default function DashboardView({
               </h1>
               <p className="text-sm text-slate-600 mt-1 max-w-3xl">
                 {t('এক নজরে', 'Comprehensive overview of')}{' '}
-                <span className="font-bold text-amber-600">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</span>
+                <span className="font-bold text-amber-600">{cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}</span>
                 {t(' — আজকের বিক্রি, স্টক ও মেয়াদ পরিস্থিতি।', ', including live POS sales, FEFO inventory, and expiry alerts.')}{' '}
                 <span className="font-semibold text-amber-600">{formattedDate}</span>.
               </p>
             </div>
             <img
               src="/logo-emblem.png"
-              alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+              alt={cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}
               className="hidden sm:block w-16 h-16 rounded-full object-contain bg-white p-0.5 shadow-sm border border-emerald-200 shrink-0"
             />
           </div>

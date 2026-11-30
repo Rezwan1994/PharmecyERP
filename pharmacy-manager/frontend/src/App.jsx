@@ -7,17 +7,26 @@ import { BuyView, StockView, EditMedView, ExpiryView } from './components/Invent
 import { ReceiptView, TodayReportView, ReportsCenterView } from './components/ReportsViews';
 import SuppliersView from './components/SuppliersView';
 import ReceiptModal from './components/ReceiptModal';
+import AuthView from './components/AuthView';
+import SettingsModal from './components/SettingsModal';
 import { ERR_MAP } from './utils/format';
+
+const TOKEN_KEY = 'pharmacy_auth_token';
 
 export default function App() {
   const [lang, setLang] = useState(() => localStorage.getItem('pharmacy_lang') || 'bn');
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
+  const [user, setUser] = useState(null);
+  const [authChecking, setAuthChecking] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+
   const [view, setView] = useState('home');
   const [stockFilter, setStockFilter] = useState('all');
   const [expiryFilter, setExpiryFilter] = useState('all');
-  const [cfg, setCfg] = useState({ ShopName: 'হোলিস্টিক হারবাল মেডিকেল সেন্টার' });
+  const [cfg, setCfg] = useState({ ShopName: 'হলিস্টিক হারবাল মেডিকেল সেন্টার' });
   const [toastMsg, setToastMsg] = useState(null);
   const [lastReceipt, setLastReceipt] = useState(null);
   const [modalReceipt, setModalReceipt] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [editMedId, setEditMedId] = useState(null);
   const [alertSummary, setAlertSummary] = useState({ lowStockCount: 0, expiringCount: 0 });
 
@@ -28,31 +37,53 @@ export default function App() {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
+  const logout = useCallback((expired = false) => {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken('');
+    setUser(null);
+    setView('home');
+    setModalReceipt(null);
+    setSettingsOpen(false);
+    if (expired) {
+      showToast(t(...ERR_MAP.unauthorized), true);
+    }
+  }, [t]);
+
   const handleFail = (err) => {
     const pair = ERR_MAP[err.message];
     showToast(pair ? t(...pair) : t('সমস্যা হয়েছে, আবার চেষ্টা করুন', 'Something went wrong'), true);
   };
 
-  const api = async (path, method = 'GET', body) => {
+  const api = useCallback(async (path, method = 'GET', body) => {
+    const headers = { 'Content-Type': 'application/json' };
+    const activeToken = token || localStorage.getItem(TOKEN_KEY) || '';
+    if (activeToken) {
+      headers.Authorization = `Bearer ${activeToken}`;
+    }
+
     const res = await fetch('/api/' + path, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     let data = null;
     try { data = await res.json(); } catch {}
+    if (res.status === 401 && !path.startsWith('auth/login') && !path.startsWith('auth/change-password')) {
+      logout(true);
+      throw new Error('unauthorized');
+    }
     if (!res.ok) throw new Error((data && data.error) || 'error');
     return data;
-  };
+  }, [token, logout]);
 
-  const loadCfg = async () => {
+  const loadCfg = useCallback(async () => {
     try {
       const data = await api('settings');
       setCfg(data);
     } catch {}
-  };
+  }, [api]);
 
-  const refreshAlerts = async () => {
+  const refreshAlerts = useCallback(async () => {
     try {
       const [medList, batchList] = await Promise.all([api('meds'), api('batches')]);
       setAlertSummary({
@@ -60,21 +91,70 @@ export default function App() {
         expiringCount: batchList.filter((b) => b.daysLeft <= 90).length,
       });
     } catch {}
-  };
+  }, [api]);
 
   useEffect(() => {
-    loadCfg();
-    refreshAlerts();
+    fetch('/api/auth/branding')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.ShopName) setCfg((prev) => ({ ...prev, ShopName: d.ShopName }));
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    document.title = cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার';
+    if (!token) {
+      setUser(null);
+      setAuthChecking(false);
+      return;
+    }
+
+    let cancelled = false;
+    setAuthChecking(true);
+    fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('unauthorized');
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setUser(data.user);
+        setAuthChecking(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        localStorage.removeItem(TOKEN_KEY);
+        setToken('');
+        setUser(null);
+        setAuthChecking(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [token]);
+
+  useEffect(() => {
+    if (!user) return;
+    loadCfg();
+    refreshAlerts();
+  }, [user, loadCfg, refreshAlerts]);
+
+  useEffect(() => {
+    document.title = cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার';
   }, [cfg.ShopName]);
 
   const toggleLang = () => {
     const next = lang === 'bn' ? 'en' : 'bn';
     setLang(next);
     localStorage.setItem('pharmacy_lang', next);
+  };
+
+  const handleAuthSuccess = (newToken, newUser) => {
+    localStorage.setItem(TOKEN_KEY, newToken);
+    setToken(newToken);
+    setUser(newUser);
+    setView('home');
   };
 
   const go = (nextView, opts = {}) => {
@@ -93,9 +173,36 @@ export default function App() {
     }
   };
 
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-[#f3f6fb] flex flex-col items-center justify-center p-6">
+        <img
+          src="/logo-emblem.png"
+          alt={cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}
+          className="w-20 h-20 rounded-full object-contain bg-white p-1 shadow-md border border-emerald-200 animate-pulse mb-4"
+        />
+        <p className="text-sm font-bold text-[#163376]">
+          {t('অ্যাকাউন্ট যাচাই করা হচ্ছে...', 'Verifying your session...')}
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthView
+        t={t}
+        lang={lang}
+        toggleLang={toggleLang}
+        shopName={cfg.ShopName}
+        onAuthSuccess={handleAuthSuccess}
+      />
+    );
+  }
+
   return (
     <>
-      <div className={modalReceipt ? 'noprint' : ''}>
+      <div className={modalReceipt || settingsOpen ? 'noprint' : ''}>
         <LayoutShell
           t={t}
           lang={lang}
@@ -105,6 +212,9 @@ export default function App() {
           cfg={cfg}
           api={api}
           alertSummary={alertSummary}
+          user={user}
+          onLogout={() => logout(false)}
+          onOpenSettings={() => setSettingsOpen(true)}
           onQuickEditMed={(id) => {
             setEditMedId(id);
             go('med');
@@ -227,6 +337,17 @@ export default function App() {
         receipt={modalReceipt}
         cfg={cfg}
         onClose={() => setModalReceipt(null)}
+      />
+
+      <SettingsModal
+        t={t}
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        cfg={cfg}
+        api={api}
+        onSaved={loadCfg}
+        showToast={showToast}
+        handleFail={handleFail}
       />
 
       {toastMsg && (

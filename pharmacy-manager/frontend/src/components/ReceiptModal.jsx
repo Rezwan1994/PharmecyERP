@@ -40,10 +40,10 @@ export default function ReceiptModal({ t, receipt, cfg, onClose }) {
           <div className="text-center space-y-1">
             <img
               src="/logo-emblem.png"
-              alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+              alt={cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}
               className="w-14 h-14 mx-auto rounded-full object-contain mb-1.5"
             />
-            <div className="text-lg font-extrabold text-slate-900">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</div>
+            <div className="text-lg font-extrabold text-slate-900">{cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}</div>
             {cfg.Address && <div className="text-xs text-slate-600">{cfg.Address}</div>}
             {cfg.Phone && <div className="text-xs text-slate-600">{cfg.Phone}</div>}
             {cfg.LicenseNo && <div className="text-[11px] text-slate-500">License: {cfg.LicenseNo}</div>}
