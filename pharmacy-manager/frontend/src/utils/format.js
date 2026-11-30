@@ -11,18 +11,6 @@ export const ERR_MAP = {
   supplier_exists: ['এই নামে আরেকজন সরবরাহকারী আছে', 'A supplier with this name already exists'],
   supplier_not_found: ['সরবরাহকারী পাওয়া যায়নি', 'Supplier not found'],
   not_found: ['তথ্য পাওয়া যায়নি', 'Record not found'],
-  email_required: ['জিমেইল ঠিকানা লিখুন', 'Enter your Gmail address'],
-  invalid_email: ['সঠিক জিমেইল ঠিকানা দিন', 'Enter a valid Gmail address'],
-  password_required: ['পাসওয়ার্ড লিখুন', 'Enter your password'],
-  password_too_short: ['পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', 'Password must be at least 6 characters'],
-  passwords_mismatch: ['পাসওয়ার্ড দুটি মিলছে না', 'Passwords do not match'],
-  email_exists: ['এই জিমেইল দিয়ে আগেই অ্যাকাউন্ট আছে', 'An account with this Gmail already exists'],
-  invalid_credentials: ['জিমেইল বা পাসওয়ার্ড সঠিক নয়', 'Invalid Gmail or password'],
-  account_not_found: ['এই জিমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি', 'No account found with this Gmail'],
-  invalid_reset_code: ['রিসেট কোডটি ভুল অথবা মেয়াদোত্তীর্ণ', 'Invalid or expired reset code'],
-  smtp_not_configured: ['ইমেইল সার্ভার (SMTP) কনফিগার করা নেই; অ্যাডমিনের সাথে যোগাযোগ করুন', 'Email service (SMTP) is not configured yet'],
-  email_send_failed: ['রিসেট কোড পাঠানো যায়নি, আবার চেষ্টা করুন', 'Failed to send reset code email'],
-  unauthorized: ['সেশনের মেয়াদ শেষ হয়েছে, আবার লগইন করুন', 'Session expired, please sign in again'],
 };
 
 export const money = (n) => {

@@ -2,24 +2,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard, ShoppingCart, PlusCircle, Package, AlertTriangle,
   BarChart3, FileText, Bell, Search, Menu, X, Building2,
-  PanelLeftClose, PanelLeftOpen, ChevronRight, ChevronDown, Database, Truck,
-  LogOut, Settings, User
+  PanelLeftClose, PanelLeftOpen, ChevronRight, ChevronDown, Database, Truck
 } from 'lucide-react';
 
 export default function LayoutShell({
-  t, lang, toggleLang, view, go, cfg, api, alertSummary, onQuickEditMed, user, onLogout, onOpenSettings, children
+  t, lang, toggleLang, view, go, cfg, api, alertSummary, onQuickEditMed, children
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [masterDataOpen, setMasterDataOpen] = useState(true);
   const [bellOpen, setBellOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [cmdResults, setCmdResults] = useState([]);
   const [cmdOpen, setCmdOpen] = useState(false);
   const searchRef = useRef(null);
   const bellRef = useRef(null);
-  const userMenuRef = useRef(null);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -30,7 +27,6 @@ export default function LayoutShell({
       if (e.key === 'Escape') {
         setCmdOpen(false);
         setBellOpen(false);
-        setUserMenuOpen(false);
         setMobileNavOpen(false);
       }
     };
@@ -41,7 +37,6 @@ export default function LayoutShell({
   useEffect(() => {
     const onClickOutside = (e) => {
       if (bellRef.current && !bellRef.current.contains(e.target)) setBellOpen(false);
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) setUserMenuOpen(false);
     };
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
@@ -119,13 +114,13 @@ export default function LayoutShell({
               <div className="w-10 h-10 rounded-full bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
                 <img
                   src="/logo-emblem.png"
-                  alt={cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}
+                  alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
                   className="w-full h-full object-contain rounded-full"
                 />
               </div>
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-extrabold text-base sm:text-lg tracking-tight truncate">
-                  {cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}
+                  {cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
                 </span>
               </div>
             </button>
@@ -204,7 +199,7 @@ export default function LayoutShell({
 
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold max-w-[200px]">
               <Building2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-              <span className="truncate">{cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}</span>
+              <span className="truncate">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</span>
             </div>
 
             {/* Interactive Notification Bell */}
@@ -268,48 +263,6 @@ export default function LayoutShell({
                 </div>
               )}
             </div>
-
-            {/* User Account Menu */}
-            {user && (
-              <div className="relative" ref={userMenuRef}>
-                <button
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 transition"
-                  aria-label="Account Menu"
-                >
-                  <span className="w-7 h-7 rounded-full bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 uppercase">
-                    {(user.name || user.email || 'U').slice(0, 1)}
-                  </span>
-                  <span className="hidden md:inline text-xs font-bold max-w-[110px] truncate">{user.name}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-blue-200 hidden md:inline" />
-                </button>
-
-                {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
-                    <div className="px-4 py-3 bg-slate-50 border-b border-slate-100">
-                      <div className="font-bold text-sm text-slate-900 truncate">{user.name}</div>
-                      <div className="text-xs text-slate-500 truncate">{user.email}</div>
-                    </div>
-                    <div className="p-1.5 space-y-0.5">
-                      <button
-                        onClick={() => { setUserMenuOpen(false); onOpenSettings(); }}
-                        className="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-sm font-semibold text-slate-700 flex items-center gap-2.5 text-left transition"
-                      >
-                        <Settings className="w-4 h-4 text-[#163376]" />
-                        <span>{t('সেটিংস ও পাসওয়ার্ড', 'Settings & Password')}</span>
-                      </button>
-                      <button
-                        onClick={() => { setUserMenuOpen(false); onLogout(); }}
-                        className="w-full px-3 py-2 rounded-xl hover:bg-red-50 text-sm font-semibold text-red-600 flex items-center gap-2.5 text-left transition"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>{t('লগআউট', 'Sign Out')}</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </header>
@@ -446,11 +399,11 @@ export default function LayoutShell({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <img
                     src="/logo-emblem.png"
-                    alt={cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}
+                    alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
                     className="w-8 h-8 rounded-full object-contain shrink-0 border border-emerald-200 bg-white"
                   />
                   <span className="font-extrabold text-sm text-[#163376] truncate">
-                    {cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'}
+                    {cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
                   </span>
                 </div>
                 <button onClick={() => setMobileNavOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100 shrink-0">
@@ -520,29 +473,6 @@ export default function LayoutShell({
                     </div>
                   )}
                 </div>
-
-                {user && (
-                  <div className="pt-3 mt-3 border-t border-slate-100 space-y-1.5">
-                    <div className="px-2 pb-1 flex items-center gap-2 text-xs text-slate-500">
-                      <User className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate font-semibold text-slate-700">{user.email}</span>
-                    </div>
-                    <button
-                      onClick={() => { setMobileNavOpen(false); onOpenSettings(); }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                    >
-                      <Settings className="w-4 h-4" />
-                      {t('সেটিংস ও পাসওয়ার্ড', 'Settings & Password')}
-                    </button>
-                    <button
-                      onClick={() => { setMobileNavOpen(false); onLogout(); }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      {t('লগআউট', 'Sign Out')}
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
           </div>
@@ -582,7 +512,7 @@ export default function LayoutShell({
 
       {/* Deep Cobalt Footer */}
       <footer className="noprint hidden lg:flex bg-[#163376] text-blue-100 text-xs px-6 py-3 items-center justify-between">
-        <span>© {new Date().getFullYear()} {cfg.ShopName || 'হলিস্টিক হারবাল মেডিকেল সেন্টার'} · {cfg.LicenseNo ? `DGDA: ${cfg.LicenseNo}` : t('ফার্মেসি ম্যানেজমেন্ট সিস্টেম', 'Pharmacy Management System')}</span>
+        <span>© {new Date().getFullYear()} {cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'} · {cfg.LicenseNo ? `DGDA: ${cfg.LicenseNo}` : t('ফার্মেসি ম্যানেজমেন্ট সিস্টেম', 'Pharmacy Management System')}</span>
         <div className="flex items-center gap-4">
           <button onClick={() => go('suppliers')} className="hover:text-white transition">{t('সরবরাহকারী', 'Suppliers')}</button>
           <button onClick={() => go('reports')} className="hover:text-white transition">{t('রিপোর্ট', 'Reports')}</button>
