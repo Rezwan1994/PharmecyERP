@@ -75,6 +75,7 @@ export async function initSchema() {
       new_qty INT NOT NULL,
       reason VARCHAR(255) NOT NULL DEFAULT ''
     );
+
     CREATE TABLE IF NOT EXISTS settings (
       key VARCHAR(100) PRIMARY KEY,
       value TEXT NOT NULL DEFAULT ''
@@ -87,11 +88,19 @@ export async function initSchema() {
       id SERIAL PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
       email VARCHAR(255) NOT NULL,
-      password_hash TEXT NOT NULL,
+      password_hash TEXT,
+      auth_provider VARCHAR(50) NOT NULL DEFAULT 'local',
+      google_id VARCHAR(255),
+      avatar_url TEXT,
       role VARCHAR(50) NOT NULL DEFAULT 'staff',
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(50) NOT NULL DEFAULT 'local';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(255);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+    ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email));
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users (google_id) WHERE google_id IS NOT NULL;
 
     CREATE TABLE IF NOT EXISTS password_resets (
       id SERIAL PRIMARY KEY,

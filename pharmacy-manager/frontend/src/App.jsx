@@ -23,6 +23,7 @@ export default function App() {
   const [stockFilter, setStockFilter] = useState('all');
   const [expiryFilter, setExpiryFilter] = useState('all');
   const [cfg, setCfg] = useState({ ShopName: 'হলিস্টিক হারবাল মেডিকেল সেন্টার' });
+  const [googleClientId, setGoogleClientId] = useState('');
   const [toastMsg, setToastMsg] = useState(null);
   const [lastReceipt, setLastReceipt] = useState(null);
   const [modalReceipt, setModalReceipt] = useState(null);
@@ -32,10 +33,10 @@ export default function App() {
 
   const t = useCallback((bn, en) => (lang === 'bn' ? bn : en), [lang]);
 
-  const showToast = (msg, isError = false) => {
+  const showToast = useCallback((msg, isError = false) => {
     setToastMsg({ msg, isError });
     setTimeout(() => setToastMsg(null), 3000);
-  };
+  }, []);
 
   const logout = useCallback((expired = false) => {
     localStorage.removeItem(TOKEN_KEY);
@@ -47,7 +48,7 @@ export default function App() {
     if (expired) {
       showToast(t(...ERR_MAP.unauthorized), true);
     }
-  }, [t]);
+  }, [t, showToast]);
 
   const handleFail = (err) => {
     const pair = ERR_MAP[err.message];
@@ -76,10 +77,23 @@ export default function App() {
     return data;
   }, [token, logout]);
 
+  const loadBranding = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/branding');
+      if (!res.ok) return;
+      const d = await res.json();
+      if (d?.ShopName) setCfg((prev) => ({ ...prev, ShopName: d.ShopName }));
+      if (typeof d?.googleClientId === 'string') setGoogleClientId(d.googleClientId);
+    } catch {}
+  }, []);
+
   const loadCfg = useCallback(async () => {
     try {
       const data = await api('settings');
       setCfg(data);
+      if (typeof data?.GoogleClientId === 'string' && data.GoogleClientId) {
+        setGoogleClientId(data.GoogleClientId);
+      }
     } catch {}
   }, [api]);
 
@@ -94,13 +108,8 @@ export default function App() {
   }, [api]);
 
   useEffect(() => {
-    fetch('/api/auth/branding')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.ShopName) setCfg((prev) => ({ ...prev, ShopName: d.ShopName }));
-      })
-      .catch(() => {});
-  }, []);
+    loadBranding();
+  }, [loadBranding]);
 
   useEffect(() => {
     if (!token) {
@@ -195,6 +204,7 @@ export default function App() {
         lang={lang}
         toggleLang={toggleLang}
         shopName={cfg.ShopName}
+        googleClientId={googleClientId}
         onAuthSuccess={handleAuthSuccess}
       />
     );
@@ -213,7 +223,7 @@ export default function App() {
           api={api}
           alertSummary={alertSummary}
           user={user}
-          onLogout={() => logout(false)}
+          onLogout={() => { logout(false); loadBranding(); }}
           onOpenSettings={() => setSettingsOpen(true)}
           onQuickEditMed={(id) => {
             setEditMedId(id);
@@ -344,8 +354,9 @@ export default function App() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         cfg={cfg}
+        user={user}
         api={api}
-        onSaved={loadCfg}
+        onSaved={async () => { await loadCfg(); await loadBranding(); }}
         showToast={showToast}
         handleFail={handleFail}
       />

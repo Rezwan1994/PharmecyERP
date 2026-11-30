@@ -81,12 +81,16 @@ CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
-    password_hash TEXT NOT NULL,
+    password_hash TEXT,
+    auth_provider VARCHAR(50) NOT NULL DEFAULT 'local',
+    google_id VARCHAR(255),
+    avatar_url TEXT,
     role VARCHAR(50) NOT NULL DEFAULT 'staff',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users (google_id) WHERE google_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS password_resets (
     id SERIAL PRIMARY KEY,

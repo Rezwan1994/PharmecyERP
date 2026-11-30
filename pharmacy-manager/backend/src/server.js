@@ -12,6 +12,7 @@ import {
   generateResetCode,
   hashResetCode,
   sendResetCodeEmail,
+  verifyGoogleIdToken,
   requireAuth,
 } from './auth.js';
 
@@ -19,8 +20,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const PUBLIC_KEYS = ['ShopName', 'Address', 'Phone', 'LicenseNo', 'BackupTo', 'SmtpHost', 'SmtpPort', 'SmtpUser', 'BackupTime'];
+const PUBLIC_KEYS = ['ShopName', 'Address', 'Phone', 'LicenseNo', 'BackupTo', 'SmtpHost', 'SmtpPort', 'SmtpUser', 'BackupTime', 'GoogleClientId'];
 const DEFAULTS = { ShopName: 'হলিস্টিক হারবাল মেডিকেল সেন্টার', BackupTime: '21:30', SmtpPort: '587' };
+
+async function getGoogleClientId() {
+  return (process.env.GOOGLE_CLIENT_ID || (await getSetting('GoogleClientId', '')) || '').trim();
+}
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -61,8 +66,15 @@ async function allocateStock(client, items, lockRows = false) {
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.get('/api/auth/branding', async (req, res) => {
-  const shopName = await getSetting('ShopName', DEFAULTS.ShopName);
-  res.json({ ShopName: shopName || DEFAULTS.ShopName });
+  const [shopName, googleClientId] = await Promise.all([
+    getSetting('ShopName', DEFAULTS.ShopName),
+    getGoogleClientId(),
+  ]);
+  res.json({
+    ShopName: shopName || DEFAULTS.ShopName,
+    googleClientId,
+    googleEnabled: Boolean(googleClientId),
+  });
 });
 
 app.post('/api/auth/register', async (req, res) => {
@@ -89,9 +101,9 @@ app.post('/api/auth/register', async (req, res) => {
     const passwordHash = await hashPassword(password);
 
     const { rows } = await client.query(
-      `INSERT INTO users (name, email, password_hash, role)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, name, email, role, created_at`,
+      `INSERT INTO users (name, email, password_hash, auth_provider, role)
+       VALUES ($1, $2, $3, 'local', $4)
+       RETURNING id, name, email, role, auth_provider AS "authProvider", avatar_url AS "avatarUrl", TRUE AS "hasPassword", created_at`,
       [name, email, passwordHash, role]
     );
     await client.query('COMMIT');
@@ -118,7 +130,7 @@ app.post('/api/auth/login', async (req, res) => {
   if (!password) return res.status(400).json({ error: 'password_required' });
 
   const { rows } = await pool.query(
-    'SELECT id, name, email, password_hash, role, created_at FROM users WHERE LOWER(email) = $1',
+    'SELECT id, name, email, password_hash, role, auth_provider, avatar_url, created_at FROM users WHERE LOWER(email) = $1',
     [email]
   );
   if (!rows.length) {
@@ -126,15 +138,93 @@ app.post('/api/auth/login', async (req, res) => {
   }
 
   const row = rows[0];
+  if (!row.password_hash) {
+    return res.status(400).json({ error: 'google_account_only' });
+  }
+
   const valid = await verifyPassword(password, row.password_hash);
   if (!valid) {
     return res.status(401).json({ error: 'invalid_credentials' });
   }
 
-  const user = { id: row.id, name: row.name, email: row.email, role: row.role, created_at: row.created_at };
+  const user = {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    authProvider: row.auth_provider,
+    avatarUrl: row.avatar_url,
+    hasPassword: true,
+    created_at: row.created_at,
+  };
   const secret = await getAuthSecret();
   const token = signToken(user, secret);
   return res.json({ token, user });
+});
+
+app.post('/api/auth/google', async (req, res) => {
+  const credential = String(req.body?.credential || '').trim();
+  if (!credential) return res.status(400).json({ error: 'google_auth_failed' });
+
+  const googleClientId = await getGoogleClientId();
+  if (!googleClientId) {
+    return res.status(503).json({ error: 'google_not_configured' });
+  }
+
+  let profile;
+  try {
+    profile = await verifyGoogleIdToken(credential, googleClientId);
+  } catch {
+    return res.status(401).json({ error: 'google_auth_failed' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const existingRes = await client.query(
+      `SELECT id, name, email, role, auth_provider, avatar_url, password_hash, created_at
+       FROM users
+       WHERE google_id = $1 OR LOWER(email) = $2
+       LIMIT 1`,
+      [profile.googleId, profile.email]
+    );
+
+    let user;
+    if (existingRes.rows.length) {
+      const existing = existingRes.rows[0];
+      const nextProvider = existing.auth_provider === 'local' ? 'local,google' : (existing.auth_provider || 'google');
+      const updated = await client.query(
+        `UPDATE users
+         SET google_id = $1,
+             avatar_url = COALESCE($2, avatar_url),
+             auth_provider = $3
+         WHERE id = $4
+         RETURNING id, name, email, role, auth_provider AS "authProvider", avatar_url AS "avatarUrl", (password_hash IS NOT NULL) AS "hasPassword", created_at`,
+        [profile.googleId, profile.avatarUrl, nextProvider, existing.id]
+      );
+      user = updated.rows[0];
+    } else {
+      const { rows: countRows } = await client.query('SELECT COUNT(*)::int AS cnt FROM users');
+      const role = countRows[0].cnt === 0 ? 'admin' : 'staff';
+      const inserted = await client.query(
+        `INSERT INTO users (name, email, password_hash, auth_provider, google_id, avatar_url, role)
+         VALUES ($1, $2, NULL, 'google', $3, $4, $5)
+         RETURNING id, name, email, role, auth_provider AS "authProvider", avatar_url AS "avatarUrl", FALSE AS "hasPassword", created_at`,
+        [profile.name, profile.email, profile.googleId, profile.avatarUrl, role]
+      );
+      user = inserted.rows[0];
+    }
+
+    await client.query('COMMIT');
+    const secret = await getAuthSecret();
+    const token = signToken(user, secret);
+    return res.json({ token, user });
+  } catch (e) {
+    await client.query('ROLLBACK');
+    return res.status(500).json({ error: e.message });
+  } finally {
+    client.release();
+  }
 });
 
 app.post('/api/auth/forgot-password', async (req, res) => {
@@ -238,12 +328,16 @@ app.get('/api/auth/me', (req, res) => {
 app.post('/api/auth/change-password', async (req, res) => {
   const currentPassword = String(req.body?.currentPassword || '');
   const newPassword = String(req.body?.newPassword || '');
-  if (!currentPassword) return res.status(400).json({ error: 'password_required' });
   if (newPassword.length < 6) return res.status(400).json({ error: 'password_too_short' });
 
   const { rows } = await pool.query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
-  if (!rows.length || !(await verifyPassword(currentPassword, rows[0].password_hash))) {
-    return res.status(401).json({ error: 'invalid_credentials' });
+  if (!rows.length) return res.status(401).json({ error: 'unauthorized' });
+
+  if (rows[0].password_hash) {
+    if (!currentPassword) return res.status(400).json({ error: 'password_required' });
+    if (!(await verifyPassword(currentPassword, rows[0].password_hash))) {
+      return res.status(401).json({ error: 'invalid_credentials' });
+    }
   }
 
   const passwordHash = await hashPassword(newPassword);
