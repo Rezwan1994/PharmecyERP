@@ -14,7 +14,7 @@ export default function App() {
   const [view, setView] = useState('home');
   const [stockFilter, setStockFilter] = useState('all');
   const [expiryFilter, setExpiryFilter] = useState('all');
-  const [cfg, setCfg] = useState({ ShopName: 'আমার ফার্মেসি' });
+  const [cfg, setCfg] = useState({ ShopName: 'হোলিস্টিক হারবাল মেডিকেল সেন্টার' });
   const [toastMsg, setToastMsg] = useState(null);
   const [lastReceipt, setLastReceipt] = useState(null);
   const [modalReceipt, setModalReceipt] = useState(null);
@@ -66,6 +66,10 @@ export default function App() {
     loadCfg();
     refreshAlerts();
   }, []);
+
+  useEffect(() => {
+    document.title = cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার';
+  }, [cfg.ShopName]);
 
   const toggleLang = () => {
     const next = lang === 'bn' ? 'en' : 'bn';

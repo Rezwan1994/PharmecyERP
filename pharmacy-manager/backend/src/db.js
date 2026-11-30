@@ -22,6 +22,13 @@ export async function initSchema() {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_suppliers_name_lower ON suppliers (LOWER(name));
     ALTER TABLE stock_batches ADD COLUMN IF NOT EXISTS supplier_id INT REFERENCES suppliers(id) ON DELETE SET NULL;
+    CREATE TABLE IF NOT EXISTS settings (
+      key VARCHAR(100) PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT ''
+    );
+    INSERT INTO settings (key, value) VALUES ('ShopName', 'হোলিস্টিক হারবাল মেডিকেল সেন্টার')
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+    WHERE settings.value = '' OR settings.value = 'আমার ফার্মেসি';
   `);
 }
 

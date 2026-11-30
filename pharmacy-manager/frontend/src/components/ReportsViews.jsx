@@ -8,7 +8,12 @@ export function ReceiptView({ t, receipt, cfg, go }) {
     <div className="max-w-md mx-auto space-y-4">
       <div className="bg-white p-6 rounded-2xl border border-slate-200 font-mono text-sm shadow-sm">
         <div className="text-center space-y-1">
-          <div className="text-lg font-extrabold text-slate-900">{cfg.ShopName || 'ফার্মেসি'}</div>
+          <img
+            src="/logo-emblem.png"
+            alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+            className="w-14 h-14 mx-auto rounded-full object-contain mb-1.5"
+          />
+          <div className="text-lg font-extrabold text-slate-900">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</div>
           {cfg.Address && <div className="text-xs text-slate-600">{cfg.Address}</div>}
           {cfg.Phone && <div className="text-xs text-slate-600">{cfg.Phone}</div>}
           {cfg.LicenseNo && <div className="text-[11px] text-slate-500">License: {cfg.LicenseNo}</div>}
@@ -292,7 +297,12 @@ export function ReportsCenterView({ t, api, cfg, onViewReceiptModal, showToast, 
 
       <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
         <div className="text-center mb-6 pb-4 border-b border-slate-100">
-          <h2 className="text-xl font-extrabold text-slate-900">{cfg.ShopName}</h2>
+          <img
+            src="/logo-emblem.png"
+            alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+            className="w-12 h-12 mx-auto rounded-full object-contain mb-2"
+          />
+          <h2 className="text-xl font-extrabold text-slate-900">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</h2>
           <div className="text-xs text-slate-500 mt-0.5">{cfg.Address} {cfg.Phone && `| ${cfg.Phone}`}</div>
         </div>
 

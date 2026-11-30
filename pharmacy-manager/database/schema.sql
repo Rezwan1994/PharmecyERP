@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 
 INSERT INTO settings (key, value) VALUES 
-    ('ShopName', 'আমার ফার্মেসি'),
+    ('ShopName', 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'),
     ('BackupTime', '21:30'),
     ('SmtpPort', '587')
 ON CONFLICT (key) DO NOTHING;

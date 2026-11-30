@@ -8,7 +8,7 @@ app.use(cors());
 app.use(express.json());
 
 const PUBLIC_KEYS = ['ShopName', 'Address', 'Phone', 'LicenseNo', 'BackupTo', 'SmtpHost', 'SmtpPort', 'SmtpUser', 'BackupTime'];
-const DEFAULTS = { ShopName: 'আমার ফার্মেসি', BackupTime: '21:30', SmtpPort: '587' };
+const DEFAULTS = { ShopName: 'হোলিস্টিক হারবাল মেডিকেল সেন্টার', BackupTime: '21:30', SmtpPort: '587' };
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 

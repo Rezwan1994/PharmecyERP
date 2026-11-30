@@ -38,7 +38,12 @@ export default function ReceiptModal({ t, receipt, cfg, onClose }) {
         {/* Printable Receipt Body */}
         <div className="p-6 font-mono text-sm max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible">
           <div className="text-center space-y-1">
-            <div className="text-lg font-extrabold text-slate-900">{cfg.ShopName || 'ফার্মেসি'}</div>
+            <img
+              src="/logo-emblem.png"
+              alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+              className="w-14 h-14 mx-auto rounded-full object-contain mb-1.5"
+            />
+            <div className="text-lg font-extrabold text-slate-900">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</div>
             {cfg.Address && <div className="text-xs text-slate-600">{cfg.Address}</div>}
             {cfg.Phone && <div className="text-xs text-slate-600">{cfg.Phone}</div>}
             {cfg.LicenseNo && <div className="text-[11px] text-slate-500">License: {cfg.LicenseNo}</div>}

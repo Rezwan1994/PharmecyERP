@@ -216,16 +216,23 @@ export default function DashboardView({
       <section className="rounded-2xl bg-gradient-to-r from-[#eaf1fc] via-[#f2f6fd] to-[#e6eefb] border border-blue-100 p-5 sm:p-7 shadow-xs relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-blue-200/30 pointer-events-none" />
         <div className="relative z-10 flex flex-col gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#163376] tracking-tight">
-              {getGreeting(t)} <span aria-hidden="true">👋</span>
-            </h1>
-            <p className="text-sm text-slate-600 mt-1 max-w-3xl">
-              {t('এক নজরে', 'Comprehensive overview of')}{' '}
-              <span className="font-bold text-amber-600">{cfg.ShopName || t('আমার ফার্মেসি', 'My Pharmacy')}</span>
-              {t(' — আজকের বিক্রি, স্টক ও মেয়াদ পরিস্থিতি।', ', including live POS sales, FEFO inventory, and expiry alerts.')}{' '}
-              <span className="font-semibold text-amber-600">{formattedDate}</span>.
-            </p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#163376] tracking-tight">
+                {getGreeting(t)} <span aria-hidden="true">👋</span>
+              </h1>
+              <p className="text-sm text-slate-600 mt-1 max-w-3xl">
+                {t('এক নজরে', 'Comprehensive overview of')}{' '}
+                <span className="font-bold text-amber-600">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</span>
+                {t(' — আজকের বিক্রি, স্টক ও মেয়াদ পরিস্থিতি।', ', including live POS sales, FEFO inventory, and expiry alerts.')}{' '}
+                <span className="font-semibold text-amber-600">{formattedDate}</span>.
+              </p>
+            </div>
+            <img
+              src="/logo-emblem.png"
+              alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+              className="hidden sm:block w-16 h-16 rounded-full object-contain bg-white p-0.5 shadow-sm border border-emerald-200 shrink-0"
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

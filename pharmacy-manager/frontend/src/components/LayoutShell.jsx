@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard, ShoppingCart, PlusCircle, Package, AlertTriangle,
   BarChart3, FileText, Bell, Search, Menu, X, Building2,
-  PanelLeftClose, PanelLeftOpen, Cross, ChevronRight, ChevronDown, Database, Truck
+  PanelLeftClose, PanelLeftOpen, ChevronRight, ChevronDown, Database, Truck
 } from 'lucide-react';
 
 export default function LayoutShell({
@@ -110,16 +110,17 @@ export default function LayoutShell({
               {collapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
             </button>
 
-            <button onClick={() => go('home')} className="flex items-center gap-2.5 text-left group">
-              <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0">
-                <Cross className="w-5 h-5 text-emerald-500 fill-emerald-500" />
+            <button onClick={() => go('home')} className="flex items-center gap-2.5 text-left group min-w-0">
+              <div className="w-10 h-10 rounded-full bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+                <img
+                  src="/logo-emblem.png"
+                  alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+                  className="w-full h-full object-contain rounded-full"
+                />
               </div>
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-extrabold text-lg sm:text-xl tracking-tight truncate">
-                  {cfg.ShopName || 'PharmaCare'}
-                </span>
-                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[11px] font-extrabold tracking-wide">
-                  247
+                <span className="font-extrabold text-base sm:text-lg tracking-tight truncate">
+                  {cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
                 </span>
               </div>
             </button>
@@ -196,9 +197,9 @@ export default function LayoutShell({
               </button>
             </div>
 
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold max-w-[160px]">
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold max-w-[200px]">
               <Building2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-              <span className="truncate">{cfg.ShopName || t('আমার ফার্মেসি', 'My Pharmacy')}</span>
+              <span className="truncate">{cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}</span>
             </div>
 
             {/* Interactive Notification Bell */}
@@ -394,9 +395,18 @@ export default function LayoutShell({
           <div className="noprint lg:hidden fixed inset-0 z-50 flex">
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setMobileNavOpen(false)} />
             <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl p-4 flex flex-col z-10 overflow-y-auto">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                <span className="font-extrabold text-[#163376]">{cfg.ShopName || 'PharmaCare'}</span>
-                <button onClick={() => setMobileNavOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <img
+                    src="/logo-emblem.png"
+                    alt={cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+                    className="w-8 h-8 rounded-full object-contain shrink-0 border border-emerald-200 bg-white"
+                  />
+                  <span className="font-extrabold text-sm text-[#163376] truncate">
+                    {cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'}
+                  </span>
+                </div>
+                <button onClick={() => setMobileNavOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100 shrink-0">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -502,7 +512,7 @@ export default function LayoutShell({
 
       {/* Deep Cobalt Footer */}
       <footer className="noprint hidden lg:flex bg-[#163376] text-blue-100 text-xs px-6 py-3 items-center justify-between">
-        <span>© {new Date().getFullYear()} {cfg.ShopName || 'PharmaCare Manager'} · {cfg.LicenseNo ? `DGDA: ${cfg.LicenseNo}` : t('ফার্মেসি ম্যানেজমেন্ট সিস্টেম', 'Pharmacy Management System')}</span>
+        <span>© {new Date().getFullYear()} {cfg.ShopName || 'হোলিস্টিক হারবাল মেডিকেল সেন্টার'} · {cfg.LicenseNo ? `DGDA: ${cfg.LicenseNo}` : t('ফার্মেসি ম্যানেজমেন্ট সিস্টেম', 'Pharmacy Management System')}</span>
         <div className="flex items-center gap-4">
           <button onClick={() => go('suppliers')} className="hover:text-white transition">{t('সরবরাহকারী', 'Suppliers')}</button>
           <button onClick={() => go('reports')} className="hover:text-white transition">{t('রিপোর্ট', 'Reports')}</button>

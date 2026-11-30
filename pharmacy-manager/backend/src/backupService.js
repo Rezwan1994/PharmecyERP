@@ -49,7 +49,7 @@ export async function sendBackupEmail(zipPath) {
 
   try {
     const port = parseInt(await getSetting('SmtpPort', '587'), 10) || 587;
-    const shop = await getSetting('ShopName', 'Pharmacy');
+    const shop = await getSetting('ShopName', 'হোলিস্টিক হারবাল মেডিকেল সেন্টার');
     const transporter = nodemailer.createTransport({
       host,
       port,
